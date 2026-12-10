@@ -1,0 +1,1234 @@
+/* =========================================================
+   バインダー型フォーム（Lightning 子テーマ用）
+   - 背景：昼／夜のバインダー画像を画面いっぱいに表示（画像と座標は下の設定）
+   - 紙の部分だけを内側でスクロール
+   - 昼夜は <html data-daytime="day|night"> で切り替え
+   2026-11-11：フォームは「①入力画面-②確認画面-③完了画面」より下だけスクロール、
+               完了画面をコンパクトに、About us の表紙をバインダーの上に重ねる（.binder-book）
+   2026-11-12：表題を 3.0em、①②③を 0.7em に（全体を紙の上のほうへ）、
+               入力欄のフォーカスの枠が左端で切れないように、
+               フォームのページはクリップと表題の間の余白を詰める、
+               文章のページの中身と Contents の絵を紙の中心にそろえる
+   2026-11-13：表題の大きさ・余白を全ページ共通に、Privacy Policy などの文章のページも見出しより下だけスクロール
+   2026-11-16：入力欄・チェックボックスの背景を 昼は白／夜はクリーム色に、
+               確認画面の「未入力」、同意の説明の文字を項目名と同じに、
+               完了画面の「Homeに戻る」を紙の下のほうに（Contents と同じ）
+   2026-11-19：PC の About us の表紙を、バインダーが隠れる大きさに（0.85 倍 → 1.03 倍）
+   2026-11-19 夕方：About us で本を開いている間は、閉じた表紙を隠し、背景を机だけの画像（desk-wide-*.webp）に
+   2026-11-24：About us の表紙の場所に会社概要（.tiera-profile）を置く（このファイルの最後）
+   2026-11-24 夕方：スマホで入力中に画面の上下に色（机の地の色）が入る件を直した。
+               キーボードが出ると画面が横長になり、PC 用の横に広い画像に切り替わっていたため。
+               スマホ（幅 600px 以下で指で操作する画面）は、キーボードが出ても縦長の画面用のまま。
+               切り替えの条件（@media）は下の2種類。変えるときは全部（縦長用 4か所・横長用 2か所）をそろえる
+               縦長用：(max-aspect-ratio: 678/1000), (max-width: 600px) and (pointer: coarse), (max-width: 600px) and (pointer: none)
+               横長用：(min-aspect-ratio: 679/1000) and (min-width: 601px), (min-aspect-ratio: 679/1000) and (pointer: fine)
+   2026-11-25：会社概要の「物語の世界へ」を題名の下に（本の絵の横に文字）、題名を真ん中に、本の絵を押しても開くように、
+               項目名と内容の間を空ける（このファイルの最後の「About us：会社概要」）
+   2026-11-25：Contents の夜：「ただいま準備中です。」を昼と同じ位置に、カクテルを約1行下へ
+               （「紙の上のイラスト」の夜の img。カクテルをコーヒーと同じ正方形の枠に入れ、下端に置く）
+   2026-11-25：会社概要の本の絵の丸が夜に見えなかった件。夜は丸を #e9d6bc に（--tp-circle）
+   2026-11-25 午後：本を開いている間の机だけの画像を、新しい名前（desk-wide-day-1125.webp／desk-wide-night-1125.webp）に。
+               同じ名前で上書きした新しい画像が読まれず、古い画像（昼は横に 4〜7px ずれる）が出ていたため
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   画像と、画像の中の座標（px）。画像を差し替えたらここを直す
+   - パソコン・タブレット（横長〜少し縦長の画面）：横に広い画像（1944 × 809）
+   - スマホ（縦長の画面）：これまでの画像（1672 × 941）
+   昼と夜の横に広い画像はバインダーの位置を合わせてあるので、座標は共通
+   --------------------------------------------------------- */
+.binder-desk {
+	/* 横に広い画像 */
+	--img-w: 1944;
+	--img-h: 809;
+	--paper-x1: 753;   /* 紙の左端（2026-11-12 に 756 → 753。実際の紙 744〜1211 に左右均等にそろえる） */
+	--paper-x2: 1201;  /* 紙の右端（同 1204 → 1201） */
+	--paper-y1: 128;   /* クリップの下 */
+	--paper-y2: 744;   /* 紙の下端 */
+	--book-x1: 730;    /* バインダーの板の左端（About us の表紙で隠す範囲） */
+	--book-x2: 1219;   /* バインダーの板の右端 */
+	--book-y1: 40;     /* クリップの上端 */
+	--book-y2: 772;    /* バインダーの板の下端 */
+	--focus-y: 406;    /* 画面の上下中央に合わせる位置（バインダーの中央） */
+	--binder-w: 500;   /* バインダーの幅（少し余裕を持たせた値） */
+	--desk-image: url("images/binder-wide-day.webp");
+	--desk-fill: url("images/binder-wide-day.webp");  /* 隙間を埋める画像（左右は机なので本体と同じでよい） */
+}
+html[data-daytime="night"] .binder-desk {
+	/* 横に広い画像（夜）。昼とバインダーの位置を合わせてあるので、座標は昼と共通 */
+	--desk-image: url("images/binder-wide-night.webp");
+	--desk-fill: url("images/binder-wide-night.webp");
+	/* ただし夜の画像は、バインダーの板の右端が昼より少し右まであるので、
+	   About us の表紙で隠す範囲だけ右に広げる（2026-11-12） */
+	--book-x2: 1232;
+}
+
+/* スマホ（縦長の画面）は、これまでの画像 */
+@media (max-aspect-ratio: 678/1000), (max-width: 600px) and (pointer: coarse), (max-width: 600px) and (pointer: none) {
+	.binder-desk {
+		--img-w: 1672;
+		--img-h: 941;
+		--paper-x1: 562;
+		--paper-x2: 1112;
+		--paper-y1: 130;
+		--paper-y2: 864;
+		/* スマホ用画像のバインダーの板の範囲（2026-11-12 実機のスクショで調整）
+		   留め具の上端と板の外側まで、少し余裕を持って表紙で隠す */
+		--book-x1: 528;
+		--book-x2: 1146;
+		--book-y1: 18;
+		--book-y2: 904;
+		--focus-y: 465;
+		--binder-w: 600;
+		--desk-image: url("images/binder-day.webp");
+		--desk-fill: url("images/desk-day.webp");
+	}
+	html[data-daytime="night"] .binder-desk {
+		--img-w: 1672;
+		--img-h: 941;
+		--paper-x1: 562;
+		--paper-x2: 1112;
+		--paper-y1: 130;
+		--paper-y2: 864;
+		--book-x1: 528;
+		--book-x2: 1146;
+		--book-y1: 18;
+		--book-y2: 904;
+		--focus-y: 465;
+		--binder-w: 600;
+		--desk-image: url("images/binder-night.webp");
+		--desk-fill: url("images/desk-night.webp");
+	}
+}
+
+.binder-desk {
+	/* 昼の配色（既定） */
+	--desk-fallback: #c8995e;
+	--ink: #3b2a1a;
+	--ink-sub: #7a6450;
+	--line: rgba(59, 42, 26, 0.28);
+	--field-bg: #ffffff;         /* 入力欄・チェックボックスの背景：昼は白（2026-11-16） */
+	--field-autofill: #ffffff;   /* 自動入力の欄に重ねる色（--field-bg と同じ色） */
+	--field-border: rgba(59, 42, 26, 0.5);   /* チェックボックス・ラジオボタンの枠（2026-11-16） */
+	--field-focus: #b0703a;
+	--scroll-thumb: rgba(59, 42, 26, 0.3);
+
+	/* --- 画面いっぱいに広げる（Lightning の本文の幅から外に出す） --- */
+	position: relative;
+	box-sizing: border-box;
+	width: 100vw;
+	max-width: none !important;
+	height: calc(100vh - var(--wp-admin--admin-bar--height, 0px));   /* 古いブラウザ用 */
+	height: calc(100svh - var(--wp-admin--admin-bar--height, 0px));  /* スマホのアドレスバーを除いた高さ。ログイン中は管理バーの分を引く */
+	min-height: 520px;
+	margin: 0 calc(50% - 50vw) !important;
+	padding: 0 !important;
+	overflow: hidden;
+	background: var(--desk-fallback);
+	container-type: size;        /* 中で cqw / cqh（この箱の幅・高さ）を使う */
+
+	/* --- 画像の倍率 --- *
+	 * 画像の高さを画面の高さに合わせる（バインダーの上下が切れない）。
+	 * 画面のほうが細いときは左右の机が切れるだけ。
+	 * ただしスマホなど、バインダーの幅が画面に収まらないときは、幅に合わせて小さくする */
+	--s: min(100cqh / var(--img-h), 94cqw / var(--binder-w));
+	/* 画像の表示サイズと位置（紙の中央を画面の中央に合わせる） */
+	--bg-w: calc(var(--img-w) * var(--s));
+	--bg-h: calc(var(--img-h) * var(--s));
+	--bg-x: calc((100cqw - var(--bg-w)) / 2);
+	/* 縦は：バインダーを中央に。ただし画像が画面を覆えるときは上下に隙間を作らない */
+	--bg-y: clamp(
+		min(100cqh - var(--bg-h), (100cqh - var(--bg-h)) / 2),
+		50cqh - var(--focus-y) * var(--s),
+		max(0px, (100cqh - var(--bg-h)) / 2)
+	);
+}
+
+/* 夜の配色 */
+html[data-daytime="night"] .binder-desk {
+	--desk-fallback: #3a2414;
+	--ink: #3a2616;
+	--ink-sub: #6e5238;
+	--line: rgba(58, 38, 22, 0.35);
+	--field-bg: #fff5dc;         /* 入力欄・チェックボックスの背景：夜はクリーム色（2026-11-16）。色を変えるときはここと下の行 */
+	--field-autofill: #fff5dc;
+	--field-border: rgba(58, 38, 22, 0.55);
+	--field-focus: #8a4f1f;
+	--scroll-thumb: rgba(58, 38, 22, 0.35);
+}
+
+/* 画面の比率が画像と違うときに出る隙間を、机だけの画像を鏡のように折り返して埋める
+   （ぼかさないので「もや」が出ない。画像の端と折り返しの端がぴったりつながる）
+   - 横長の画面：左右に隙間 → 左右に折り返す
+   - 縦長の画面（スマホ）：上下に隙間 → 上下に折り返す（下の @media） */
+.binder-desk::before {
+	content: "";
+	position: absolute;
+	z-index: 0;
+	left: calc(var(--bg-x) - var(--bg-w));
+	top: var(--bg-y);
+	width: calc(var(--bg-w) * 3);
+	height: var(--bg-h);
+	/* 折り返した画像を 1px ずつ内側に重ね、継ぎ目に細い線が出ないようにする */
+	background: var(--desk-fill) center / calc(var(--bg-w) - 2px) var(--bg-h) repeat-x;
+	transform: scaleX(-1);
+	pointer-events: none;
+}
+@media (max-aspect-ratio: 678/1000), (max-width: 600px) and (pointer: coarse), (max-width: 600px) and (pointer: none) {
+	.binder-desk::before {
+		left: var(--bg-x);
+		top: calc(var(--bg-y) - var(--bg-h));
+		width: var(--bg-w);
+		height: calc(var(--bg-h) * 3);
+		background-size: var(--bg-w) calc(var(--bg-h) - 2px);
+		background-repeat: repeat-y;
+		transform: scaleY(-1);
+	}
+}
+/* くっきりした画像本体 */
+.binder-desk::after {
+	content: "";
+	position: absolute;
+	left: var(--bg-x);
+	top: var(--bg-y);
+	width: var(--bg-w);
+	height: var(--bg-h);
+	background: var(--desk-image) 0 0 / 100% 100% no-repeat;
+	z-index: 1;
+	pointer-events: none;
+}
+
+/* 横幅いっぱいにしたときの横スクロールバーを出さない */
+body:has(.binder-desk) { overflow-x: clip; }
+
+/* グループブロックの内側の箱（テーマによって付く）を素通しにする */
+.binder-desk > .wp-block-group__inner-container { display: contents; }
+
+/* 紙の部分 ＝ スクロール領域 */
+.binder-paper {
+	position: absolute !important;
+	z-index: 2;
+	left:   calc(var(--bg-x) + var(--paper-x1) * var(--s));
+	top:    calc(var(--bg-y) + var(--paper-y1) * var(--s));
+	width:  calc((var(--paper-x2) - var(--paper-x1)) * var(--s));
+	height: calc((var(--paper-y2) - var(--paper-y1)) * var(--s));
+	max-width: none !important;
+	margin: 0 !important;
+	box-sizing: border-box;
+
+	overflow-y: auto;
+	overscroll-behavior: contain;      /* 紙の端でページ全体がスクロールしない */
+	-webkit-overflow-scrolling: touch;
+	/* スクロールバーの場所は空けない（2026-11-13）。どのページも見出しの幅・中央を Recruit と同じにするため。
+	   紙に収まらないときだけスクロールバーが出る（文章のページは js/binder-form.js が見出しより下だけスクロールさせる） */
+	scrollbar-gutter: auto;
+	scrollbar-width: thin;
+	scrollbar-color: var(--scroll-thumb) transparent;
+	/* 上はクリップと表題の間の余白をできるだけなくす（2026-11-13 に全ページ共通に）。
+	   紙の上端はクリップのすぐ下なので、表題はそこより上には上げない（上げるとクリップに文字が重なる） */
+	padding: 0.15em 1.8em 2.2em !important;
+
+	color: var(--ink);
+	font-size: clamp(13px, calc(var(--s) * 15), 16px);
+	line-height: 1.6;
+
+	/* 下を少しフェードさせて、続きがあることを示す（上は表題が薄くなるのでフェードしない） */
+	-webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 22px), transparent 100%);
+	        mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 22px), transparent 100%);
+}
+.binder-paper::-webkit-scrollbar { width: 6px; }
+.binder-paper::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 3px; }
+.binder-paper::-webkit-scrollbar-track { background: transparent; }
+.binder-paper > .wp-block-group__inner-container { margin: 0; padding: 0; max-width: none; }
+.binder-paper > * + * { margin-top: 0; }
+
+/* ---------- 紙の中の文字とフォーム部品 ---------- */
+.binder-paper h2,
+.binder-paper .binder-title {
+	/* 表題の大きさ・余白は全ページ共通（Recruit・Contact・Contents・Members・Privacy Policy・Maintenance）（2026-11-13） */
+	margin: 0 0 0.2em !important;
+	padding: 0 0 0.1em !important;
+	border: none !important;
+	border-bottom: 1px solid var(--line) !important;
+	font-size: min(3em, 13vw);     /* 表題は 3.0em（2026-11-12 に 3.5em から変更）。スマホで紙からはみ出さないよう画面幅に合わせて小さくする */
+	line-height: 1.05;
+	letter-spacing: 0.04em;
+	color: var(--ink);
+	text-align: center;
+	background: none !important;   /* Lightning の見出し装飾を打ち消す */
+}
+.binder-paper h2::before,
+.binder-paper h2::after { content: none !important; }
+
+.binder-paper p { margin: 0 0 1.1em; }
+.binder-paper label { color: var(--ink); font-weight: 600; }
+.binder-paper small,
+.binder-paper .note { color: var(--ink-sub); font-weight: 400; }
+
+.binder-paper input[type="text"],
+.binder-paper input[type="password"],
+.binder-paper input[type="email"],
+.binder-paper input[type="tel"],
+.binder-paper input[type="url"],
+.binder-paper input[type="date"],
+.binder-paper input[type="number"],
+.binder-paper select,
+.binder-paper textarea {
+	width: 100%;
+	box-sizing: border-box;
+	margin-top: 0.3em;
+	padding: 0.55em 0.7em;
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	background: var(--field-bg);  /* 下の「入力欄の背景色」で全項目そろえる */
+	color: var(--ink);
+	font-size: 16px;              /* iPhone で入力時に拡大されないよう16px */
+	box-shadow: none;
+}
+.binder-paper textarea { min-height: 8em; resize: vertical; }
+/* 入力欄の背景色：すべての項目を 昼は白／夜はクリーム色 にそろえる（2026-11-16。それまではオフホワイト）
+   テーマ（Lightning）やフォームのプラグインが種類ごとに白を指定して、欄によって色が違っていたため、
+   ここで必ずこの色になるようにする。色は上の --field-bg（昼・夜で別の色） */
+.binder-paper input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="hidden"]):not([type="image"]),
+.binder-paper select,
+.binder-paper textarea,
+.binder-paper .smf-text-control__control,
+.binder-paper .smf-textarea-control__control,
+.binder-paper .smf-select-control__control {
+	background: var(--field-bg) !important;
+	background-color: var(--field-bg) !important;
+}
+/* ブラウザの自動入力で色が付いたときも、なるべく同じ色に見せる（自動入力の色は完全には消せない） */
+.binder-paper input:-webkit-autofill,
+.binder-paper input:-webkit-autofill:hover,
+.binder-paper input:-webkit-autofill:focus {
+	-webkit-box-shadow: 0 0 0 1000px var(--field-autofill) inset !important;
+	-webkit-text-fill-color: var(--ink) !important;
+	transition: background-color 9999s;
+}
+.binder-paper input:focus,
+.binder-paper select:focus,
+.binder-paper textarea:focus {
+	outline: 2px solid var(--field-focus);   /* 入力欄の外側 3px（線 2px＋すき間 1px）に枠が出る */
+	outline-offset: 1px;
+	border-color: transparent;
+}
+
+/* ---------- チェックボックス・ラジオボタン（2026-11-16） ----------
+   ブラウザ・Snow Monkey Forms の標準の見た目（白い四角・丸）をやめて、背景を入力欄と同じ色（昼は白／夜はクリーム色）にする。
+   チェックすると、四角はこげ茶の地に白いチェック、丸は真ん中にこげ茶の点 */
+.binder-paper input[type="checkbox"],
+.binder-paper input[type="radio"],
+.binder-paper .smf-checkbox-control__control,
+.binder-paper .smf-radio-button-control__control {
+	-webkit-appearance: none !important;
+	        appearance: none !important;
+	display: inline-block;
+	flex: none;
+	box-sizing: border-box;
+	width: 1.1em !important;
+	height: 1.1em !important;
+	min-width: 0;
+	margin: 0 0.4em 0 0 !important;
+	padding: 0 !important;
+	border: 1px solid var(--field-border) !important;
+	border-radius: 3px !important;
+	background: var(--field-bg) center / 85% 85% no-repeat !important;
+	box-shadow: none !important;
+	position: static !important;   /* Snow Monkey Forms が上にずらす指定を打ち消す（2026-11-16） */
+	top: auto !important;
+	transform: none !important;
+	align-self: center;
+	vertical-align: middle;
+	cursor: pointer;
+}
+/* 丸・四角を、選択肢の文字の上下中央にそろえる（2026-11-16。丸・四角が文字より少し上に寄っていた）
+   選択肢（丸・四角＋文字）を横並びにして、上下の中央で並べる */
+.binder-paper .smf-radio-button-control,
+.binder-paper .smf-checkbox-control,
+.binder-paper .smf-radio-buttons-control label:has(input),
+.binder-paper .smf-checkboxes-control label:has(input) {
+	display: inline-flex !important;
+	align-items: center !important;
+	vertical-align: middle;
+}
+.binder-paper .smf-radio-button-control__label,
+.binder-paper .smf-checkbox-control__label { line-height: 1.6; }
+.binder-paper input[type="radio"],
+.binder-paper .smf-radio-button-control__control { border-radius: 50% !important; }
+/* Snow Monkey Forms がチェックの印に使う飾りは出さない（下の印と二重にならないように） */
+.binder-paper input[type="checkbox"]::before,
+.binder-paper input[type="checkbox"]::after,
+.binder-paper input[type="radio"]::before,
+.binder-paper input[type="radio"]::after { content: none !important; display: none !important; }
+/* チェックした四角：こげ茶の地に白いチェック */
+.binder-paper input[type="checkbox"]:checked {
+	border-color: var(--field-focus) !important;
+	background-color: var(--field-focus) !important;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+}
+/* 選んだ丸：真ん中にこげ茶の点 */
+.binder-paper input[type="radio"]:checked {
+	border-color: var(--field-focus) !important;
+	background-image: radial-gradient(circle, var(--field-focus) 0 38%, transparent 44%) !important;
+	background-size: 100% 100% !important;
+}
+.binder-paper input[type="checkbox"]:focus-visible,
+.binder-paper input[type="radio"]:focus-visible {
+	outline: 2px solid var(--field-focus);
+	outline-offset: 1px;
+}
+.binder-paper input[type="checkbox"]:focus:not(:focus-visible),
+.binder-paper input[type="radio"]:focus:not(:focus-visible) { outline: none; }
+.binder-paper input[type="checkbox"]:disabled,
+.binder-paper input[type="radio"]:disabled { cursor: not-allowed; }
+
+/* ラジオボタン・チェックボックスの選択肢を横に並べる（Recruit の目的・応募区分・希望職種）
+   紙の幅に入りきらないときは自動で次の行に折り返す */
+.binder-paper .smf-radio-buttons-control__control,
+.binder-paper .smf-checkboxes-control__control {
+	display: flex !important;
+	flex-direction: row !important;
+	flex-wrap: wrap;
+	gap: 0.3em 1.6em;
+	margin-top: 0.3em;
+}
+.binder-paper .smf-radio-buttons-control__control > *,
+.binder-paper .smf-checkboxes-control__control > * { margin: 0 !important; }
+/* 選択肢の文字は太字にしない（項目名と区別するため） */
+.binder-paper .smf-radio-buttons-control label,
+.binder-paper .smf-checkboxes-control label { font-weight: 400; cursor: pointer; }
+
+.binder-paper button,
+.binder-paper input[type="submit"] {
+	display: block;
+	min-width: 10em;
+	margin: 1.4em auto 0;
+	padding: 0.75em 2em;
+	border: none;
+	border-radius: 999px;
+	background: var(--ink);
+	color: #fff;
+	font-size: 15px;
+	letter-spacing: 0.1em;
+	cursor: pointer;
+	transition: opacity 0.2s;
+}
+.binder-paper button:hover,
+.binder-paper input[type="submit"]:hover { opacity: 0.85; }
+.binder-paper button:disabled,
+.binder-paper input[type="submit"]:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ---------- Snow Monkey Forms 用の調整 ---------- */
+/* 紙の幅は狭いので、項目名と入力欄を常に縦に並べる */
+.binder-paper .smf-form .smf-item,
+.binder-paper .smf-item {
+	display: block;
+	margin: 0 0 1.1em;
+	padding: 0;
+	border: none;
+}
+.binder-paper .smf-item__col {
+	display: block;
+	width: 100%;
+	max-width: none;
+	padding: 0;
+	flex: none;
+}
+.binder-paper .smf-item__label,
+.binder-paper .smf-item__col--label { color: var(--ink); font-weight: 600; margin-bottom: 0.2em; }
+.binder-paper .smf-item__description { color: var(--ink-sub); font-size: 0.9em; }
+.binder-paper .smf-item__controls { color: var(--ink); word-break: break-all; }
+.binder-paper .smf-error-messages { color: #b3261e; font-size: 0.9em; margin-top: 0.3em; }
+.binder-paper .smf-system-error-content,
+.binder-paper .smf-complete-content { color: var(--ink); }
+.binder-paper .smf-progress-tracker { margin: 0 0 1.2em; font-size: 0.7em; }   /* ①②③は 0.7em（2026-11-12 に 0.85em から変更） */
+/* 確認画面で入力のなかった項目の「未入力」（js/binder-form.js が出す）（2026-11-16） */
+.binder-paper .tiera-empty { color: var(--ink-sub); }
+/* 確認・戻る・送信のボタン：横に並べ、同じ大きさにそろえる（2026-11-11）
+   色・形はこれまでのまま（送信ボタンは Snow Monkey Forms の標準、戻るボタンは下の指定） */
+.binder-paper .smf-action {
+	display: flex;
+	flex-wrap: nowrap;
+	justify-content: center;
+	align-items: center;
+	gap: 0.8em;
+	margin-top: 1.4em;
+}
+.binder-paper .smf-action > * {          /* ボタンを包む部品（Snow Monkey Forms の .smf-button-control） */
+	display: block;
+	flex: 0 1 auto;
+	min-width: 0;
+	margin: 0 !important;
+}
+.binder-paper .smf-action button,
+.binder-paper .smf-action input[type="submit"],
+.binder-paper .snow-monkey-form .smf-action .smf-button-control__control {
+	display: block;
+	box-sizing: border-box;
+	width: 8.5em;
+	min-width: 0;
+	max-width: 100%;
+	margin: 0;
+	padding: 0.65em 1em;
+	font-size: 14px;
+	line-height: 1.4;
+	letter-spacing: 0.08em;
+	white-space: nowrap;
+	text-align: center;
+	cursor: pointer;
+}
+.binder-paper .smf-action [data-action="back"] {
+	/* 戻るボタンの色（これまでと同じ） */
+	background: var(--ink);
+	color: #fff;
+	border: none;
+}
+
+/* ---------- フォームのページ：見出しと「①入力画面-②確認画面-③完了画面」は固定し、その下だけスクロール ----------
+   js/binder-form.js が、①②③より下の部分を <div class="tiera-form-scroll"> でまとめる。
+   文章のページ（Privacy Policy・Maintenance）も同じく、見出しより下を tiera-form-scroll でまとめて
+   見出しより下だけスクロールさせる（2026-11-13。Contents・Members は紙に収まるので対象外）。
+   JS が動かなかったときは、これまでどおり紙全体がスクロールする（下の指定は効かない） */
+.binder-paper:has(.tiera-form-scroll) {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	scrollbar-gutter: auto;   /* 紙はもうスクロールしないので、スクロールバーの場所を空けない（入力欄の幅が狭くならないように） */
+	padding-bottom: 0.6em !important;
+	-webkit-mask-image: none;
+	        mask-image: none;
+}
+/* 紙から ①②③ の部分までの入れ物を、縦に並べて高さを分け合う */
+.binder-paper:has(.tiera-form-scroll) :has(.tiera-form-scroll) {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	min-height: 0;
+	margin: 0;
+}
+/* 入れ物と中身は、紙の幅いっぱいに広げる
+   （テーマやブロックの「中央揃え」の指定が残ると、中身の幅まで縮んでしまうため） */
+.binder-paper:has(.tiera-form-scroll),
+.binder-paper:has(.tiera-form-scroll) :has(.tiera-form-scroll) { align-items: stretch !important; }
+.binder-paper:has(.tiera-form-scroll) > *,
+.binder-paper:has(.tiera-form-scroll) :has(.tiera-form-scroll) > * {
+	align-self: stretch !important;
+	width: auto !important;
+	max-width: none !important;
+	margin-left: 0 !important;
+	margin-right: 0 !important;
+	box-sizing: border-box;
+}
+/* スクロールする部分：右はスクロールバーを紙の右寄りに、
+   左は入力欄のフォーカスの枠（外側 3px）が切れないよう 4px 広げ、その分を内側の余白にする（2026-11-12） */
+.binder-paper:has(.tiera-form-scroll) > .tiera-form-scroll,
+.binder-paper:has(.tiera-form-scroll) :has(.tiera-form-scroll) > .tiera-form-scroll {
+	margin-right: -0.6em !important;
+	margin-left: -4px !important;
+}
+/* 見出し・①②③ などは縮めない */
+.binder-paper:has(.tiera-form-scroll) > :not(:has(.tiera-form-scroll)):not(.tiera-form-scroll),
+.binder-paper:has(.tiera-form-scroll) :has(.tiera-form-scroll) > :not(:has(.tiera-form-scroll)):not(.tiera-form-scroll) { flex: 0 0 auto; }
+/* 紙の上の余白と表題の大きさ・余白は、上の「紙の部分」「紙の中の文字」で全ページ共通に指定（2026-11-13） */
+/* ①②③：紙の幅いっぱいに広げ、丸と文字の間隔をとる */
+.binder-paper:has(.tiera-form-scroll) .smf-progress-tracker { margin: 0 0 0.5em; width: 100%; }
+.binder-paper:has(.tiera-form-scroll) .smf-progress-tracker__item { flex: 1 1 0; min-width: 0; }
+.binder-paper:has(.tiera-form-scroll) .smf-progress-tracker__item__text { white-space: nowrap; }
+/* ①②③ より下のスクロールする部分 */
+.tiera-form-scroll {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	-webkit-overflow-scrolling: touch;
+	scrollbar-gutter: stable;
+	scrollbar-width: thin;
+	scrollbar-color: var(--scroll-thumb) transparent;
+	margin-right: -0.6em;                 /* スクロールバーを紙の右寄りに */
+	margin-left: -4px;                    /* フォーカスの枠の分（上の指定と同じ） */
+	padding: 0.6em 0.6em 1.6em 4px;       /* 左の 4px は、フォーカスの枠が切れないための余白 */
+	/* 上下を少しフェードさせて、続きがあることを示す */
+	-webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%);
+	        mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%);
+}
+/* 見出しのすぐ下の空きを、どのページも同じにする（最初の段落・小見出しの上の余白を付けない） */
+.tiera-form-scroll > :first-child { margin-top: 0 !important; }
+.tiera-form-scroll::-webkit-scrollbar { width: 6px; }
+.tiera-form-scroll::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 3px; }
+.tiera-form-scroll::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- 必須のマーク（js/binder-form.js が項目名の「(必須)」を置き換える） ---------- */
+.tiera-required {
+	display: inline-block;
+	margin: 0 0.5em 0 0;   /* 項目名の前に置くので、右側に間をあける（2026-11-13） */
+	padding: 0.15em 0.55em;
+	border-radius: 3px;
+	background: #b3261e;
+	color: #fff;
+	font-size: 0.72em;
+	font-weight: 700;
+	line-height: 1.4;
+	letter-spacing: 0.05em;
+	vertical-align: 0.12em;
+}
+
+/* ---------- メールアドレス【確認用】 ---------- */
+/* 確認画面では表示しない（入力画面だけに出す） */
+.snow-monkey-form[data-screen="confirm"] .smf-item:has([name="email-confirm"]) { display: none !important; }
+/* 2つのメールアドレスが一致しないときのメッセージ（js/binder-form.js が出す） */
+.binder-paper .tiera-email-error {
+	margin: 0.3em 0 0 !important;
+	color: #b3261e;
+	font-size: 0.9em;
+	font-weight: 600;
+}
+
+/* ---------- フォームの中のプライバシーポリシー（js/binder-form.js が「同意する」の上に入れる）（2026-11-13） ---------- */
+.binder-paper .tiera-privacy-box {
+	box-sizing: border-box;
+	/* 枠の大きさ・余白・線は、お問い合わせ内容・ご質問等のテキストエリアと同じ（2026-11-13）
+	   高さは js/binder-form.js がテキストエリアの高さに合わせる（ここはテキストエリアがないときの高さ） */
+	height: 128px;
+	min-height: 80px;
+	margin: 0.3em 0 0.4em;
+	padding: 8.8px 11.2px;              /* テキストエリアの余白（16px の 0.55em・0.7em）と同じ */
+	overflow-y: auto;
+	resize: vertical;                   /* 右下のつまみで、縦に伸ばせる（テキストエリアと同じ） */
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	background: var(--field-bg);
+	color: var(--ink);
+	font-size: 0.82em;
+	font-weight: 400;
+	line-height: 1.65;
+	scrollbar-width: thin;
+	scrollbar-color: var(--scroll-thumb) transparent;
+	-webkit-overflow-scrolling: touch;
+}
+.binder-paper .tiera-privacy-box:focus-visible { outline: 2px solid var(--field-focus); outline-offset: 1px; }
+.binder-paper .tiera-privacy-box::-webkit-scrollbar { width: 6px; }
+.binder-paper .tiera-privacy-box::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 3px; }
+.binder-paper .tiera-privacy-box > :first-child { margin-top: 0 !important; }
+.binder-paper .tiera-privacy-box > :last-child { margin-bottom: 0 !important; }
+.binder-paper .tiera-privacy-box h3 { margin: 1.2em 0 0.4em !important; font-size: 1em; }
+.binder-paper .tiera-privacy-box p { margin: 0 0 0.7em; }
+.binder-paper .tiera-privacy-box ul,
+.binder-paper .tiera-privacy-box ol { margin: 0 0 0.7em; }
+/* 最後まで読むまでの案内と、押せない「同意する」 */
+/* 説明（「…送信してください。」）と、その横の「必須」マーク（js/binder-form.js が付ける）（2026-11-13）
+   紙の幅にちょうど収まるよう、字間を詰め、マークとの間を少し狭くする */
+.binder-paper .tiera-privacy-desc { letter-spacing: 0 !important; }
+/* 説明の文字を、ほかの項目名（ご質問等・お問い合わせ内容など）と同じ大きさ・太さ・色にする（2026-11-16）
+   大きさは常に項目名と同じ（紙の幅が狭い画面では2行になる） */
+.binder-paper .tiera-privacy-desc {
+	color: var(--ink) !important;
+	font-size: 1em !important;
+	font-weight: 600 !important;
+}
+.binder-paper .tiera-privacy-desc .tiera-privacy-desc-line {
+	color: inherit !important;
+	font-size: 1em !important;
+	font-weight: inherit !important;
+}
+/* 説明が横並び（flex）や改行をそのまま出す指定になっていても、文とマークが同じ行に並ぶようにする */
+.binder-paper .tiera-privacy-desc,
+.binder-paper .tiera-privacy-desc-line {
+	display: block !important;
+	white-space: normal !important;
+}
+.binder-paper .tiera-privacy-desc .tiera-required { display: inline-block !important; }
+/* 同意の項目は、説明が入っている部分（項目名の列）の幅が紙の幅より狭くなっていた（約 329px）ため、
+   マークが次の行に送られていた。列の幅を紙の幅いっぱいに広げる（2026-11-13） */
+.binder-paper .smf-item:has(.tiera-privacy-desc) .smf-item__col,
+.binder-paper .smf-item:has(.tiera-privacy-desc) .smf-item__description {
+	flex: 1 1 100% !important;
+	width: 100% !important;
+	max-width: none !important;
+	margin-right: 0 !important;
+	padding-right: 0 !important;
+	box-sizing: border-box;
+}
+.binder-paper .tiera-privacy-desc .tiera-required { margin: 0 0.35em 0 0; white-space: nowrap; }
+/* 案内の文（「プライバシーポリシーを最後まで…」）：説明のすぐ下、枠の上 */
+.binder-paper .tiera-privacy-note {
+	margin: 0.15em 0 0 !important;
+	color: var(--ink-sub);
+	font-size: 0.85em;
+}
+.binder-paper .tiera-privacy-locked .smf-checkboxes-control,
+.binder-paper .tiera-privacy-locked label:has(input[type="checkbox"]) { opacity: 0.45; cursor: not-allowed; }
+
+/* 確認画面・完了画面では、枠と案内の文を出さない（念のため。js/binder-form.js でも消している） */
+.snow-monkey-form:is([data-screen="confirm"], [data-screen="complete"]) .tiera-privacy-box,
+.snow-monkey-form:is([data-screen="confirm"], [data-screen="complete"]) .tiera-privacy-note { display: none !important; }
+
+/* ---------- 文章だけのページ（プライバシーポリシーなど）の見出し・箇条書き ---------- */
+.binder-paper h3 {
+	margin: 1.8em 0 0.6em !important;
+	padding: 0 0 0.25em !important;
+	border: none !important;
+	border-bottom: 1px dashed var(--line) !important;
+	background: none !important;
+	color: var(--ink);
+	font-size: 1.05em;
+	font-weight: 700;
+}
+.binder-paper h3::before,
+.binder-paper h3::after { content: none !important; }
+.binder-paper ul,
+.binder-paper ol { margin: 0 0 1.1em; padding-left: 1.5em; color: var(--ink); }
+.binder-paper li { margin: 0 0 0.35em; }
+.binder-paper p { color: var(--ink); }
+.binder-paper .has-text-align-right { text-align: right; }
+
+/* ---------- 完了画面 ----------
+   パソコンでスクロールせずに収まるよう、本文は少し小さく・行間と段落の間を詰める */
+.binder-paper .smf-complete-content {
+	font-size: 0.88em;
+	line-height: 1.6;
+}
+.binder-paper .smf-complete-content p { margin: 0 0 0.6em; }
+/* 1行目（「お問い合わせを受け付けました。」など）を大きく・中央に（書体はサイトと同じゴシック）
+   本文を 0.88em にした分を戻して、紙の文字の 2em にする。
+   紙の幅が狭い画面（小さめのノートパソコン・スマホ）では、1行に収まるよう小さくする（15文字＋字間の分） */
+.tiera-form-scroll { container-type: inline-size; }
+.binder-paper .smf-complete-content > p:first-child {
+	margin: 0.1em 0 0.6em;
+	font-size: min(calc(2em / 0.88), calc(100cqi / 17));
+	line-height: 1.35;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-align: center;
+}
+/* 「Homeに戻る」ボタン（functions.php が完了画面の最後に追加する。Contents などのページでは段落にクラスを付けて使う） */
+.binder-paper .tiera-home-link { margin: 1.4em 0 0.3em !important; text-align: center; }
+.binder-paper .smf-complete-content .tiera-home-link { margin: 1em 0 0.2em !important; }
+.binder-paper .smf-complete-content .tiera-home-link a { font-size: 15px; }   /* Privacy Policy の「Homeに戻る」と同じ大きさ（2026-11-16 に 15px÷0.88 → 15px） */
+.binder-paper .tiera-home-link a {
+	display: inline-block;
+	min-width: 10em;
+	padding: 0.75em 2em;
+	border-radius: 999px;
+	background: var(--ink);
+	color: #fff !important;
+	font-size: 15px;
+	line-height: 1.9;   /* ボタンの高さをどのページでもそろえる（2026-11-16。完了画面だけ約 3px 低かった。値は Privacy Policy のボタンの高さに合わせた） */
+	letter-spacing: 0.1em;
+	text-decoration: none !important;
+	transition: opacity 0.2s;
+}
+.binder-paper .tiera-home-link a:hover { opacity: 0.85; }
+
+/* 完了画面：「Homeに戻る」を Privacy Policy と同じ位置（紙の下端から同じ高さ・紙の左右中央）に置く（2026-11-16）
+   ①②③〜文言の上 と 文言の下〜「Homeに戻る」の上 に、同じ幅の余白をとる（残りの余白を半分ずつ）。
+   文言が長くて紙に収まらないときは、余白なしで続き、スクロールして押せる */
+.binder-paper .snow-monkey-form[data-screen="complete"] .tiera-form-scroll {
+	display: flex;
+	flex-direction: column;
+	padding-bottom: 0 !important;   /* スクロール部分の下の余白（1.6em）をなくし、ボタンを Privacy Policy と同じ高さまで下げる */
+	scrollbar-gutter: auto;         /* スクロールバーの場所を空けない（ボタンが紙の左右中央に来るように） */
+	/* 下のフェードをやめる（ボタンが薄くならないように）。上のフェードはそのまま */
+	-webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px);
+	        mask-image: linear-gradient(to bottom, transparent 0, #000 14px);
+}
+.snow-monkey-form[data-screen="complete"] .tiera-form-scroll :is(.smf-complete-content, :has(.smf-complete-content)) {
+	display: flex;
+	flex-direction: column;
+	flex: 1 0 auto;
+	margin: 0;
+}
+.binder-paper .snow-monkey-form[data-screen="complete"] .smf-complete-content > :first-child {
+	margin-top: auto !important;          /* 文言の上の余白 */
+}
+.binder-paper .snow-monkey-form[data-screen="complete"] .smf-complete-content > :has(+ .tiera-home-link) {
+	margin-bottom: 0 !important;
+}
+.binder-paper .snow-monkey-form[data-screen="complete"] .smf-complete-content .tiera-home-link {
+	margin: auto 0 calc(0.2em / 0.88) !important;   /* 上：ボタンの上の余白（文言の上と同じ幅）。下：Privacy Policy と同じ 0.2em（本文 0.88em の分を戻す） */
+	padding-top: calc(0.6em / 0.88);      /* 文言の上にあるスクロール部分の余白（0.6em）と同じだけ空ける */
+}
+/* 完了画面の「Homeに戻る」が Privacy Policy より約 20px 上にあった（2026-11-16 のスクショで確認）。
+   js/binder-form.js が、完了画面の「Homeに戻る」をフォームの外（Privacy Policy と同じ、スクロールする部分のすぐ下）に移し、
+   クラス「tiera-complete-home」を付ける。置き方は Privacy Policy の「Homeに戻る」とまったく同じ。
+   あわせて、フォームを包む部品の下の余白と、フォームより後ろの部品（空の段落など）を完了画面では消す */
+.binder-paper:has(.snow-monkey-form[data-screen="complete"]) :has(.tiera-form-scroll) {
+	margin-bottom: 0 !important;
+	padding-bottom: 0 !important;
+	border-bottom: 0 !important;
+}
+.binder-paper:has(.snow-monkey-form[data-screen="complete"]) :has(.tiera-form-scroll) ~ :not(.tiera-home-link),
+.binder-paper .snow-monkey-form[data-screen="complete"] .tiera-form-scroll ~ * { display: none !important; }
+.binder-paper .tiera-home-link.tiera-complete-home {
+	flex: 0 0 auto;
+	margin: 0.6em 0 0.2em !important;   /* Privacy Policy の「Homeに戻る」と同じ */
+	padding-top: 0 !important;
+}
+/* ボタンをフォームの外に移したあとも、①②③〜文言の上 と 文言の下〜ボタンの上 の余白を同じにする
+   （文言の上下に残りの余白を半分ずつ。上はスクロール部分の余白 0.6em、下はボタンの上の 0.6em で同じ幅） */
+.binder-paper .snow-monkey-form[data-screen="complete"] .smf-complete-content > :last-child:not(.tiera-home-link) {
+	margin-bottom: auto !important;
+}
+
+/* 文章だけのページ（Contents など）では、「Homeに戻る」ボタンを紙の下のほうに置く（2026-11-11）
+   文章が長くて紙に収まらないときは、文章のすぐ下に続く（スクロールして押せる） */
+.binder-paper:not(:has(.snow-monkey-form, .tiera-form-scroll)):has(.tiera-home-link) {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch !important;
+}
+.binder-paper:not(:has(.snow-monkey-form, .tiera-form-scroll)):has(.tiera-home-link) > .wp-block-group__inner-container {
+	display: flex;
+	flex-direction: column;
+	flex: 1 0 auto;
+	align-items: stretch !important;
+}
+.binder-paper:not(:has(.snow-monkey-form, .tiera-form-scroll)) .tiera-home-link {
+	margin-top: auto !important;     /* 残りの余白を上に取って、紙の下へ寄せる */
+	margin-bottom: 0.4em !important;
+	padding-top: 1.4em;              /* 文章とボタンが近づきすぎないように */
+}
+/* Privacy Policy の「Homeに戻る」（js/binder-form.js が、スクロールする文章の下・紙の下端に置く）（2026-11-13）
+   文章だけがスクロールし、ボタンはいつも紙の下に見えている */
+.binder-paper:has(.tiera-text-scroll) .tiera-home-link {
+	flex: 0 0 auto;
+	margin: 0.6em 0 0.2em !important;
+	padding-top: 0;
+}
+
+/* ---------- 昼だけ・夜だけ表示する（2026-11-11） ----------
+   ブロックの「追加 CSS クラス」に tiera-day-only（昼だけ）／tiera-night-only（夜だけ）を付ける。
+   昼夜は functions.php の判定（時刻、またはホームの照明で選んだ昼夜）に合わせて切り替わる */
+html[data-daytime="night"] .tiera-day-only,
+html:not([data-daytime="night"]) .tiera-night-only { display: none !important; }
+
+/* ---------- 紙の上のイラスト（Contents の昼：コーヒー／夜：カクテル） ----------
+   画像ブロックに追加 CSS クラス「tiera-illust」と「tiera-day-only」または「tiera-night-only」を付ける */
+.binder-paper .tiera-illust {
+	margin: 0.6em auto !important;
+	text-align: center;
+}
+.binder-paper .tiera-illust img {
+	display: block;
+	width: min(250px, 70%) !important;   /* イラストの大きさ 250px（11/12 に 180px から変更）。紙の幅が狭いとき（スマホ）は紙の 70% まで */
+	height: auto !important;
+	margin: 0 auto;
+	transform: translateX(var(--illust-shift, 0%));
+}
+/* 絵の本体を紙の中心に合わせる（2026-11-12）
+   コーヒーは右に取っ手、カクテルは右上にレモンがあるため、画像の中心に置くと本体が左に寄って見える。
+   画像の幅に対する割合で右にずらす（スマホで小さくなっても同じ見え方）。ずれて見えたらこの数字を調整 */
+.binder-paper .tiera-illust.tiera-day-only { --illust-shift: 3.5%; }    /* コーヒー（カップとソーサーを中心に） */
+.binder-paper .tiera-illust.tiera-night-only { --illust-shift: 4.8%; }  /* カクテル（グラスの脚を中心に。11/12 に 5.5% → 4.8%） */
+/* 夜のカクテルの場所（2026-11-25）
+   カクテルの GIF（500×408）はコーヒー（500×500）より背が低いので、文とイラストのまとまりが夜だけ低くなり、
+   「ただいま準備中です。」が夜だけ下にずれていた（1917×907 の画面で約 23px）。
+   カクテルをコーヒーと同じ正方形の枠に入れて、枠の下端に置く。
+   → 文・「Homeに戻る」は昼と同じ位置。カクテルは今までより約1行下（コーヒーのソーサーとグラスの下端がそろう）
+   カクテルの高さを変えたいときは --illust-pos（0% で枠の上端＝今までの位置、100% で下端。文の位置は変わらない） */
+.binder-paper .tiera-illust.tiera-night-only img {
+	aspect-ratio: 1 / 1 !important;   /* コーヒーの GIF と同じ縦横比。コーヒーの GIF の縦横比を変えたらここも */
+	object-fit: contain;
+	object-position: 50% var(--illust-pos, 100%);
+}
+/* Contents の並べ方（2026-11-12）：
+   「ただいま準備中です。」とイラストをひとまとまりにし、
+   ①表題の線〜文章の上 と ②イラストの下〜「Homeに戻る」の上 の空白を同じ幅にする。
+   どちらも残りの余白（auto）を半分ずつ取り、最低 1em は空ける（文章が長いときも詰まりすぎない） */
+.binder-paper:not(:has(.snow-monkey-form, .tiera-form-scroll)):has(.tiera-home-link) h2 + * {
+	margin-top: auto !important;     /* ①の空白 */
+	padding-top: 0.4em !important;   /* 表題の下の余白（0.2em）と文字の行間の分を引いて、②の空白と同じ幅にする（2026-11-13） */
+}
+.binder-paper:not(:has(.snow-monkey-form, .tiera-form-scroll)):has(.tiera-home-link) .tiera-home-link {
+	margin-top: auto !important;     /* ②の空白（①と同じ幅になる） */
+	padding-top: 1em !important;
+}
+/* 文章とイラストの間はちょうど 24px（2026-11-13）。イラストの下には余白を付けない
+   （文章の下の余白は 0 にして、イラストの上の 24px だけにする） */
+.binder-paper:not(:has(.snow-monkey-form, .tiera-form-scroll)):has(.tiera-home-link) :has(+ .tiera-illust):not(.tiera-illust) {
+	margin-bottom: 0 !important;
+}
+.binder-paper:not(:has(.snow-monkey-form, .tiera-form-scroll)):has(.tiera-home-link) .tiera-illust {
+	margin-top: 24px !important;
+	margin-bottom: 0 !important;
+}
+/* ---------- About us：本の表紙をバインダーの上に重ねる ----------
+   ページの構成：グループ（binder-desk）＞ グループ（binder-book）＞ 3D FlipBook のショートコード
+   表紙はバインダーの板（--book-x1〜x2、--book-y1〜y2）がちょうど隠れる大きさ。
+   縦横比が違うときは、表紙の端を少し切って隠す（切りたくないときは --book-fit を contain に） */
+.binder-book {
+	--book-fit: cover;
+	position: absolute !important;
+	z-index: 2;
+	left:   calc(var(--bg-x) + var(--book-x1) * var(--s));
+	top:    calc(var(--bg-y) + var(--book-y1) * var(--s));
+	width:  calc((var(--book-x2) - var(--book-x1)) * var(--s));
+	height: calc((var(--book-y2) - var(--book-y1)) * var(--s));
+	max-width: none !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	line-height: 0;
+}
+/* 表紙の画像までの入れ物を、表紙の大きさいっぱいに広げる */
+.binder-book :has(img) {
+	display: block;
+	width: 100% !important;
+	height: 100% !important;
+	max-width: none !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+.binder-book img {
+	display: block;
+	width: 100% !important;
+	height: 100% !important;
+	max-width: none !important;
+	max-height: none !important;
+	margin: 0 !important;
+	object-fit: var(--book-fit);
+	cursor: pointer;
+	border-radius: 2px;
+	box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.2);  /* 机に置いた本のように影 */
+	transition: transform 0.2s, box-shadow 0.2s;
+}
+.binder-book img:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38), 0 3px 8px rgba(0, 0, 0, 0.22); }
+/* ---------- PC（横長の画面）の About us：表紙の大きさ ----------
+   2026-11-12：表紙を小さく（0.915 → 0.85）して、バインダーの板の中央に置いていた。
+   2026-11-16：机だけの画像（desk-wide-*.webp）は、ライト・植物の位置がずれて見えるため使わない。
+   PC の About us の背景は、Contact と同じバインダーの画像（binder-wide-day.webp／binder-wide-night.webp）のまま。
+   2026-11-19：バインダー（板・留め具）が表紙で隠れるように 0.85 → 1.03 倍に。
+   1 でバインダーの板の範囲ちょうど。板の右端・留め具の上が少しのぞかないよう 3% 余裕を持たせた。
+   まだ端が見えるときは数字を少し上げる（1.05 など）。表紙はバインダーの中央を中心に大きくなる */
+@media (min-aspect-ratio: 679/1000) and (min-width: 601px), (min-aspect-ratio: 679/1000) and (pointer: fine) {
+	.binder-book { transform: scale(1.03); }    /* 表紙の大きさ（1 でバインダーの板と同じ） */
+}
+
+/* ---------- About us：本を開いている間は、閉じた表紙とバインダーを隠す（2026-11-19 夕方） ----------
+   functions.php の About us 用スクリプトが、本が開いている間だけ <html> に「tiera-book-open」を付ける。
+   開いた本の後ろ（暗くなった所）から、閉じた表紙と、その下のバインダーが見えていたため、
+   - 閉じた表紙を隠す（PC・スマホとも）
+   - PC は背景を「机だけの画像」に切り替える
+     この画像は binder-wide-*.webp のバインダーの所だけを机に描き直したもの（ほかは同じ画像）なので、
+     切り替えてもライト・植物・机の位置は変わらない（11/16 にやめた古い desk-wide とは別物）
+   - 机だけの画像は、ふだんからバインダーの画像の下に重ねて読み込んでおく（開いたときに一瞬バインダーが映らないように）
+   スマホはもともと机だけの背景（desk-day.webp／desk-night.webp）なので、表紙を隠すだけ
+   2026-11-25 午後：机だけの画像の名前を desk-wide-day-1125.webp／desk-wide-night-1125.webp に変えた
+     （11/25 朝に作り直した画像を同じ名前で上書きしたが、古い画像が出たままで、開くと背景が横に 4〜7px ずれていた）。
+     画像を作り直したら、また別の名前にしてここを直す（同じ名前で上書きしない） */
+html.tiera-book-open .binder-book img { visibility: hidden !important; }
+@media (min-aspect-ratio: 679/1000) and (min-width: 601px), (min-aspect-ratio: 679/1000) and (pointer: fine) {
+	.binder-desk:has(.binder-book) { --desk-open: url("images/desk-wide-day-1125.webp"); }
+	html[data-daytime="night"] .binder-desk:has(.binder-book) { --desk-open: url("images/desk-wide-night-1125.webp"); }
+	.binder-desk:has(.binder-book)::after { background-image: var(--desk-image), var(--desk-open); }
+	html.tiera-book-open .binder-desk:has(.binder-book)::after { background-image: var(--desk-open); }
+}
+
+/* ---------- About us：本を開いたときの右上の「×」（閉じる）ボタンを大きく（2026-11-13） ----------
+   3D FlipBook のボタン（span.cmd-close）。元は 24px・灰色 → 大きく・白く・押しやすく */
+.page-id-1622 .cmd-close {
+	font-size: 48px !important;
+	line-height: 1 !important;
+	width: auto !important;
+	height: auto !important;
+	padding: 6px 14px !important;
+	color: #fff !important;
+	text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+	opacity: 0.9;
+	cursor: pointer;
+}
+.page-id-1622 .cmd-close:hover { opacity: 1; }
+@media (max-width: 768px) {
+	.page-id-1622 .cmd-close { font-size: 40px !important; padding: 4px 10px !important; }
+}
+
+/* ---------- スマホ（縦長の画面）の About us：バインダーを出さず、表紙を元の大きさで中央に（2026-11-12） ----------
+   背景はバインダーを消した机だけの画像（desk-day.webp／desk-night.webp）。昼夜の切り替えはそのまま
+   表紙は以前と同じ：横幅は画面の 90% まで（最大 600px）、高さは画面に収まる大きさ、上下に 20px 以上の余白 */
+@media (max-aspect-ratio: 678/1000), (max-width: 600px) and (pointer: coarse), (max-width: 600px) and (pointer: none) {
+	.binder-desk:has(.binder-book),
+	html[data-daytime="night"] .binder-desk:has(.binder-book) { --desk-image: var(--desk-fill); }
+	.binder-book {
+		left: 50% !important;
+		top: 50% !important;
+		width: auto !important;
+		height: auto !important;
+		transform: translate(-50%, -50%);
+	}
+	.binder-book :has(img) {
+		width: auto !important;
+		height: auto !important;
+	}
+	.binder-book img {
+		width: auto !important;
+		height: auto !important;
+		/* 2026-11-13 に少し小さく（90vw・上下 20px → 80vw・上下 60px → 74vw・上下 80px）。開いた本の後ろからはみ出さないように */
+		max-width: min(74vw, 500px) !important;
+		max-height: calc(100cqh - 160px) !important;
+		object-fit: contain;
+		box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);   /* 以前と同じ、机に置いた本のような影 */
+	}
+	.binder-book img:hover { transform: none; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3); }
+}
+.binder-book p:not(:has(img)) { display: none; }   /* ショートコードの前後にできる空の段落 */
+
+/* 動きを減らす設定の人には切り替えアニメーションをしない */
+@media (prefers-reduced-motion: reduce) {
+	.binder-desk, .binder-desk::after, .binder-book img { transition: none; }
+}
+
+/* ---------- パンくずリスト・アーカイブ・フッターを消す設定は style.css に移しました ---------- */
+
+/* バインダーのあるページでは、パンくずリスト・サイドバー・フッターを消す
+   （style.css の tiera-clean と同じ内容。メンテナンス画面など、body にクラスが付かない表示のため） */
+body:has(.binder-desk) #breadcrumb,
+body:has(.binder-desk) .breadcrumb,
+body:has(.binder-desk) .sub-section,
+body:has(.binder-desk) .site-body-bottom,
+body:has(.binder-desk) .site-footer { display: none !important; }
+body:has(.binder-desk) .main-section { width: 100% !important; flex-basis: 100% !important; max-width: none !important; }
+body:has(.binder-desk) .site-body { padding-top: 0 !important; padding-bottom: 0 !important; }
+
+/* 本文の余白をなくし、バインダーを画面の端から端まで表示 */
+body:has(.binder-desk) .main-section > .entry,
+body:has(.binder-desk) .entry-body { margin: 0 !important; padding: 0 !important; }
+
+/* バインダーの下にできる隙間をなくす
+   - 本文の中でバインダー以外の要素（空の段落など）を表示しない
+   - 本文の下の「編集」リンクや余白を消す */
+body:has(.binder-desk) .entry-body > :not(.binder-desk),
+body:has(.binder-desk) .entry-footer,
+body:has(.binder-desk) .entry-meta { display: none !important; }
+body:has(.binder-desk) .entry-body > .binder-desk:last-child,
+body:has(.binder-desk) .main-section,
+body:has(.binder-desk) .site-body-container { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+
+/* 左上のメニューのCSSは style.css に移しました（全てのページで使うため） */
+
+
+/* ---------- About us：会社概要（2026-11-24） ----------
+   閉じた表紙の代わりに、表紙と同じ場所・大きさに会社概要のページを置く（デザインは支給のパワーポイント）。
+   ページの構成：グループ（binder-desk）＞ グループ（binder-book）＞
+                 ① カスタムHTML（.tiera-profile。about-profile.html）
+                 ② グループ（追加 CSS クラス tiera-story-book）＞ 3D FlipBook のショートコード（今までのもの）
+   ②の表紙は見えないように小さくして残し、「物語をよんでみる」を押すと js/binder-form.js がその表紙を押して絵本を開く。
+   文字の大きさは、ページの幅（595pt のパワーポイント）に合わせて変わる。ただし小さくなりすぎないよう下限あり。
+   会社概要が枠に収まらないときは、枠の中だけスクロールする（右に細いスクロールバー。js/binder-form.js が動かす） */
+.tiera-profile {
+	--tp-bg: #faf6eb;        /* 紙 */
+	--tp-frame: #d6e0d2;     /* 内側の枠の線 */
+	--tp-box: #eaf0e6;       /* 会社概要の枠 */
+	--tp-ink: #425850;       /* 文字 */
+	--tp-bar: rgba(66, 88, 80, 0.16);
+	--tp-thumb: rgba(66, 88, 80, 0.5);
+	--u: calc(100cqw / 595); /* パワーポイントの 1pt */
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	container-type: size;
+	box-sizing: border-box;
+	background: var(--tp-bg);
+	border-radius: 2px;
+	box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.2);   /* 今までの表紙と同じ影 */
+	color: var(--tp-ink);
+	line-height: 1.5;
+	text-align: left;
+	letter-spacing: 0.02em;
+}
+/* 夜は紙を少しあたたかい色に（左上メニューの紙と同じ考え方） */
+html[data-daytime="night"] .tiera-profile {
+	--tp-bg: #f3e7d4;
+	--tp-frame: #d3d3bf;
+	--tp-box: #e6e6d3;
+}
+.tiera-profile *, .tiera-profile *::before, .tiera-profile *::after { box-sizing: border-box; }
+.tiera-profile .tp-frame {
+	position: absolute;
+	inset: calc(24 * var(--u));
+	display: flex;
+	flex-direction: column;
+	padding: calc(30 * var(--u)) calc(11 * var(--u)) calc(11 * var(--u));
+	border: max(1px, calc(1.1 * var(--u))) solid var(--tp-frame);
+	border-radius: calc(20 * var(--u));
+}
+/* 表題 */
+.tiera-profile .tp-title {
+	flex: none;
+	margin: calc(16 * var(--u)) 0 calc(10 * var(--u)) !important;   /* 2026-11-24：上の余白を 34 → 16 に（表題を上へ）。2026-11-25：下は「物語の世界へ」が来るので 20 → 10 */
+	padding: 0 !important;
+	border: none !important;
+	background: none !important;
+	color: var(--tp-ink) !important;
+	font-size: max(19px, calc(28 * var(--u)));
+	font-weight: 700;
+	line-height: 1.32;
+	letter-spacing: 0;
+	text-align: center;
+}
+.tiera-profile .tp-title::before, .tiera-profile .tp-title::after { content: none !important; }
+/* 表題の最後の「。」：字の形が左に寄っているので、その分だけ行の中央をずらして、表題が真ん中に見えるようにする（2026-11-25。少し左にずれて見えていた） */
+.tiera-profile .tp-kuten { margin-right: -0.5em; }
+/* 「物語の世界へ」（本の絵＋文字。どちらを押しても絵本が開く）
+   2026-11-25：右上から表題の下に移し、文字は本の絵の右横に（それまでは右上で、本の絵の下に「物語をよんでみる」） */
+.tiera-profile .tp-story {
+	position: relative;
+	z-index: 1;
+	flex: none;
+	align-self: center;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: calc(10 * var(--u));
+	margin: 0 0 calc(16 * var(--u));
+	padding: calc(4 * var(--u)) calc(12 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u));
+	border: none;
+	border-radius: 8px;
+	background: none;
+	color: var(--tp-ink);
+	font: inherit;
+	font-size: max(13px, calc(16 * var(--u)));
+	line-height: 1.3;
+	letter-spacing: 0.06em;
+	cursor: pointer;
+	transition: transform 0.2s;
+	-webkit-tap-highlight-color: transparent;
+}
+.tiera-profile .tp-story:hover { transform: translateY(-2px); }
+.tiera-profile .tp-story:focus-visible { outline: 2px solid var(--tp-ink); outline-offset: 2px; }
+.tiera-profile .tp-story__text { white-space: nowrap; border-bottom: 1px solid rgba(66, 88, 80, 0.45); padding-bottom: 1px; }
+/* 本の絵：絵本の2ページ目「作者より｜はじめに」の本（js/anim/book.js）と同じ形・色・動き。
+   js/binder-form.js が中に SVG を描いて動かす（下の .tp-page は JS が動かなかったときの止まった本） */
+.tiera-profile .tp-book {
+	--bw: max(52px, calc(70 * var(--u)));   /* 丸の直径（2026-11-25：文字と横に並ぶので 84 → 70） */
+	flex: none;
+	position: relative;
+	display: block;
+	width: var(--bw);
+	height: var(--bw);
+	border-radius: 50%;
+	background: var(--tp-circle, #f0e5d3);  /* 2ページ目と同じ丸（JS が動かなかったときも出る） */
+}
+.tiera-profile .tp-book svg { position: relative; z-index: 1; display: block; width: 100%; height: 100%; }
+/* 夜の丸の色（2026-11-25）：昼の丸 #f0e5d3 は夜の紙 #f3e7d4 とほぼ同じ色で、夜は丸が見えなかった。
+   昼の「紙と丸の色の差」（紙 #faf6eb → 丸 #f0e5d3）を夜の紙にあてはめた色にする。
+   丸は js/binder-form.js が SVG の circle（fill="#f0e5d3"）で描くので、CSS の fill で上書きする */
+html[data-daytime="night"] .tiera-profile { --tp-circle: #e9d6bc; }
+.tiera-profile .tp-book svg circle { fill: var(--tp-circle, #f0e5d3); }
+/* 本の絵の中の部品は押した場所にしない（どこを押してもボタンを押したことになる。2026-11-25：本の絵を押しても開かなかった件） */
+.tiera-profile .tp-story > *, .tiera-profile .tp-story svg, .tiera-profile .tp-story svg * { pointer-events: none; }
+.tiera-profile .tp-page {
+	position: absolute;
+	top: 25%;
+	width: 40%;
+	height: 50%;
+	background: #fff9e6;
+	box-shadow: 0 2px 0 #e6cf9c;
+}
+.tiera-profile .tp-page--l { left: 9%; }
+.tiera-profile .tp-page--r { right: 9%; }
+.tiera-profile .tp-leaf, .tiera-profile .tp-spine { display: none; }
+@media (prefers-reduced-motion: reduce) {
+	.tiera-profile .tp-story { transition: none; }
+}
+/* 2026-11-25：「物語の世界へ」を表題の下に移したので、紙の幅が狭いときに右上から動かす指定（@container 380px・381〜420px）は消した */
+/* 会社概要の枠（収まらないときは中だけスクロール） */
+.tiera-profile .tp-box {
+	position: relative;
+	flex: 1 1 auto;
+	min-height: 0;
+	border-radius: calc(26 * var(--u));
+	background: var(--tp-box);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.tiera-profile .tp-scroll {
+	position: absolute;
+	inset: 0;
+	display: flex;                   /* 収まるときは、行を枠の高さいっぱいに等しく広げる（パワーポイントと同じ並び） */
+	flex-direction: column;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	-webkit-overflow-scrolling: touch;
+	scrollbar-width: none;           /* ブラウザのスクロールバーは出さず、右の細いバー（.tp-bar）を使う */
+	padding: calc(30 * var(--u)) calc(34 * var(--u)) calc(40 * var(--u)) calc(43 * var(--u));
+	border-radius: inherit;
+	outline: none;
+}
+.tiera-profile .tp-scroll::-webkit-scrollbar { display: none; }
+.tiera-profile .tp-scroll:focus-visible { box-shadow: inset 0 0 0 2px var(--tp-ink); }
+/* 右の細いスクロールバー（収まらないときだけ出る。つまみはドラッグできる） */
+.tiera-profile .tp-bar {
+	position: absolute;
+	top: calc(22 * var(--u));
+	bottom: calc(22 * var(--u));
+	right: calc(11 * var(--u));
+	width: max(5px, calc(7 * var(--u)));
+	border-radius: 99px;
+	background: var(--tp-bar);
+	display: none;
+}
+.tiera-profile.tp-overflow .tp-bar { display: block; }
+.tiera-profile .tp-thumb {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	min-height: 24px;
+	border-radius: 99px;
+	background: var(--tp-thumb);
+	cursor: grab;
+	touch-action: none;
+}
+/* 表（項目名・内容） */
+.tiera-profile .tp-list {
+	flex: 1 0 auto;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;  /* 行の間を等しく。収まらないときは下の最低の間隔（0.62em）で続き、枠の中がスクロールする */
+	margin: 0;
+	padding: 0;
+	font-size: clamp(13px, calc(15 * var(--u)), 18px);
+	line-height: 1.5;
+}
+.tiera-profile .tp-list > div {
+	display: grid;
+	grid-template-columns: 6.4em minmax(0, 1fr);
+	column-gap: 0.6em;
+	margin: 0;
+}
+.tiera-profile .tp-list > div + div { margin-top: 0.55em; }
+.tiera-profile .tp-list dt { margin: 0; font-weight: 700; color: var(--tp-ink); }
+.tiera-profile .tp-list dd { margin: 0; color: var(--tp-ink); overflow-wrap: anywhere; }
+.tiera-profile .tp-list dd { margin-left: 30px !important; }   /* 項目名と内容の間を空ける（2026-11-25） */
+.tiera-profile .tp-nw { display: inline-block; white-space: nowrap; }   /* 住所を「10番32 / 号」のように途中で折り返さない（区切りの所でだけ折り返す）（2026-11-25） */
+.tiera-profile .tp-list a {
+	color: inherit !important;
+	text-decoration: underline;
+	text-decoration-color: rgba(66, 88, 80, 0.45);
+	text-underline-offset: 0.2em;
+}
+.tiera-profile .tp-list a:hover { text-decoration-color: currentColor; }
+/* 電話番号：PC（マウスで操作する画面）では押せない普通の文字にする。スマホ・タブレットは押すと電話をかけられる */
+@media (hover: hover) and (pointer: fine) {
+	.tiera-profile .tp-list a.tp-tel { pointer-events: none; text-decoration: none; cursor: text; }
+}
+/* 絵本の表紙（3D FlipBook のショートコード）は見えないように小さくして残す（「物語をよんでみる」から押す） */
+.binder-book .tiera-story-book {
+	position: absolute !important;
+	left: 0 !important;
+	top: 0 !important;
+	width: 1px !important;
+	height: 1px !important;
+	overflow: hidden !important;
+	opacity: 0 !important;
+	pointer-events: none !important;
+}
+/* 本を開いている間は会社概要も隠す（閉じた表紙と同じ） */
+html.tiera-book-open .tiera-profile { visibility: hidden !important; }
+/* スマホ（縦長の画面）：画面の 92%（最大 560px）の幅で中央に。高さは画面に収まるまで */
+@media (max-aspect-ratio: 678/1000), (max-width: 600px) and (pointer: coarse), (max-width: 600px) and (pointer: none) {
+	.binder-book:has(.tiera-profile) {
+		width: min(92cqw, 560px) !important;
+		height: min(calc(min(92cqw, 560px) * 1.62), calc(100cqh - 96px)) !important;   /* A4 より少し縦長にして、スクロールを減らす */
+	}
+	.tiera-profile .tp-scroll { padding-left: calc(30 * var(--u)); padding-right: calc(30 * var(--u)); }
+	.tiera-profile .tp-list > div { grid-template-columns: 5.7em minmax(0, 1fr); column-gap: 0.4em; }
+}

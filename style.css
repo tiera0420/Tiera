@@ -1,0 +1,623 @@
+/*
+Theme Name: Lightning Child
+Theme URI:
+Template: lightning
+Description:
+Author:
+Tags:
+Version: 0.6.2
+*/
+/* 追加CSS */
+/* お問い合わせ・採用応募のフォームのCSSは binder-form.css にあります */
+
+/* =========================================================
+   パンくずリスト・アーカイブ・フッターを消すページ
+   （functions.php で body に「tiera-clean」クラスを付けたページだけ）
+   ========================================================= */
+/* パンくずリスト */
+body.tiera-clean #breadcrumb,
+body.tiera-clean .breadcrumb { display: none !important; }
+
+/* サイドバー・本文下のウィジェット（アーカイブなど） */
+body.tiera-clean .sub-section,
+body.tiera-clean .site-body-bottom,
+body.tiera-clean .site-body-container > :not(.main-section),
+body.tiera-clean .widget_archive,
+body.tiera-clean .site-body .widget,
+body.tiera-clean .site-body .widget_block,
+body.tiera-clean .site-body .wp-block-archives { display: none !important; }
+body.tiera-clean .main-section { width: 100% !important; flex-basis: 100% !important; }
+
+/* フッター全体（会社情報・Contents・Recent Posts・コピーライト） */
+body.tiera-clean .site-footer { display: none !important; }
+
+/* 本文の上下の余白をなくす */
+body.tiera-clean .site-body { padding-top: 0 !important; padding-bottom: 0 !important; }
+
+/* =========================================================
+   ホーム画面（カスタムHTMLブロックの .link-area）
+   ========================================================= */
+/* 照明のクリック範囲 */
+.link-area .light1 { cursor: pointer; }
+/* キーボード操作で選んだときだけ、クリック範囲に枠を出す */
+.link-area .area:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+
+/* 本文が短いページでも、画面の下まで背景を表示する（空白をなくす） */
+body.tiera-clean {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;                                                   /* 古いブラウザ用 */
+	min-height: calc(100svh - var(--wp-admin--admin-bar--height, 0px)); /* ログイン中の管理バーの分を引く */
+}
+body.tiera-clean .site-body { flex: 1 0 auto; }
+
+/* =========================================================
+   左上のロゴメニュー（ホームも含む全てのページで共通）
+   - 閉じているとき：ロゴだけ（パソコン 200px、スマホ 90px）
+   - 開いたとき：ロゴは消え、リストのバーだけを紙のメモに表示（文字 PC 20px／スマホ 18px）
+   - 閉じるとき：メニューの外をクリック／タップ、または Esc キー
+   ========================================================= */
+.tiera-nav {
+	--nav-paper: #fbf8f2;                 /* 紙の色 */
+	--nav-ink: #3b2a1a;                   /* 文字の色（フォームと同じこげ茶） */
+	--nav-accent: #b0703a;                /* 選んでいる項目・マウスを乗せた項目の色 */
+	--nav-line: rgba(59, 42, 26, 0.12);   /* 罫線の色 */
+	--logo-w: 200px;                      /* ロゴの幅（パソコン） */
+	/* ロゴの位置（2026-11-13）：見えている文字「tiera」の、画面の上端・左端からの余白を同じにする。
+	   ロゴの画像は、文字のまわりに透明な余白がある（上：画像の幅の約 24.5%、左：約 4%）ので、その分を差し引いて置く。
+	   --logo-gap が見た目の余白（大きくすると右下へ、小さくすると左上へ） */
+	--logo-gap: 24px;
+	/* PC だけロゴを右へずらす量（2026-11-13 追加）。大きくするとさらに右へ。スマホでは 0 */
+	--logo-shift-x: 16px;
+	--logo-pad-top: 0.245;                /* 画像の上の透明な余白（画像の幅に対する割合） */
+	--logo-pad-left: 0.04;                /* 画像の左の透明な余白（同） */
+	--admin-h: var(--wp-admin--admin-bar--height, 0px);   /* ログイン中の管理バーの高さ（ないときは 0） */
+	position: fixed;
+	top: calc(var(--admin-h) + var(--logo-gap) - var(--logo-w) * var(--logo-pad-top));
+	left: calc(var(--logo-gap) + var(--logo-shift-x) - var(--logo-w) * var(--logo-pad-left));
+	z-index: 1000;
+	border-radius: 6px;
+	background: transparent;
+	transition: background-color 0.25s, box-shadow 0.25s;
+}
+/* 開いたとき（ロゴは消えてリストだけになる）は、これまでどおり左上から 10px の位置に出す */
+.tiera-nav.is-open {
+	top: calc(var(--admin-h) + 10px);
+	left: 10px;
+}
+
+/* 開いたときの紙 */
+.tiera-nav.is-open {
+	padding: 6px 4px;
+	background: var(--nav-paper);
+	box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+/* 夜は、ライトに照らされた少し暖かい色の紙 */
+html[data-daytime="night"] .tiera-nav { --nav-paper: #f3e7d4; }
+html[data-daytime="night"] .tiera-nav.is-open { box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.35); }
+
+/* ロゴのボタン */
+.tiera-nav__btn {
+	display: block;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	cursor: pointer;
+	line-height: 0;
+}
+.tiera-nav__btn img {
+	width: var(--logo-w);
+	max-width: calc(100vw - 20px);
+	height: auto;
+	display: block;
+	filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.45)); /* 写真の上でもロゴが見えるように */
+	transition: transform 0.2s;
+}
+.tiera-nav__btn:hover img { transform: scale(1.03); }
+.tiera-nav__btn:focus-visible { outline: 2px solid var(--nav-accent); outline-offset: 2px; }
+/* リストを表示している間はロゴを消す */
+.tiera-nav.is-open .tiera-nav__btn { display: none; }
+
+/* リスト（閉じている状態） */
+.tiera-nav__menu {
+	display: none;
+	min-width: 240px;
+}
+/* 開いた状態 */
+.tiera-nav.is-open .tiera-nav__menu {
+	display: block;
+	animation: tiera-nav-in 0.25s ease;
+}
+@keyframes tiera-nav-in {
+	from { opacity: 0; transform: translateY(-6px); }
+	to   { opacity: 1; transform: none; }
+}
+
+/* 項目（リストのバー） */
+.tiera-nav__menu a {
+	position: relative;
+	display: block;
+	padding: 10px 22px 10px 26px;   /* 上下の余白 10px ずつ（PC） */
+	border-bottom: 1px solid var(--nav-line);
+	color: var(--nav-ink) !important;
+	font-size: 20px;                /* PC の文字の大きさ（2026-11-12 に 30px から変更） */
+	line-height: 1.3;
+	letter-spacing: 0.04em;
+	text-decoration: none !important;
+	transition: color 0.2s, padding-left 0.2s;
+}
+.tiera-nav__menu a:last-child { border-bottom: none; }
+/* 左の小さな印（選んでいる項目・マウスを乗せた項目で表示） */
+.tiera-nav__menu a::before {
+	content: "";
+	position: absolute;
+	left: 9px;
+	top: 50%;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--nav-accent);
+	transform: translateY(-50%) scale(0);
+	transition: transform 0.2s;
+}
+.tiera-nav__menu a:hover,
+.tiera-nav__menu a:focus-visible {
+	color: var(--nav-accent) !important;
+	padding-left: 32px;
+	outline: none;
+}
+.tiera-nav__menu a:hover::before,
+.tiera-nav__menu a:focus-visible::before,
+.tiera-nav__menu a[aria-current="page"]::before { transform: translateY(-50%) scale(1); }
+.tiera-nav__menu a[aria-current="page"] { font-weight: 700; }
+
+/* ---------------------------------------------------------
+   左上のロゴメニュー：小さいリスト（2026-11-19）
+   About us の下の「会社概要」など。項目は functions.php の $links で設定
+   - パソコン：親の項目にカーソルを当てると、その下に開く（Tab キーで選んだときも開く）
+   - スマホ・タブレット（カーソルのない端末）：最初から開いた状態
+   - 小さいリストの中のページ（会社概要）を見ているときは、パソコンでも開いたまま
+   --------------------------------------------------------- */
+/* 親の項目と小さいリストをひとまとまりにし、罫線はまとまりの下に引く */
+.tiera-nav__group { border-bottom: 1px solid var(--nav-line); }
+.tiera-nav__menu .tiera-nav__group > a { border-bottom: none; }
+
+/* 小さいリスト（ふだんは隠す） */
+.tiera-nav__sub {
+	display: none;
+	padding-bottom: 6px;
+}
+.tiera-nav__group:hover .tiera-nav__sub,
+.tiera-nav__group:focus-within .tiera-nav__sub,
+.tiera-nav__group:has(.tiera-nav__sub [aria-current="page"]) .tiera-nav__sub {
+	display: block;
+	animation: tiera-nav-sub-in 0.2s ease;
+}
+@keyframes tiera-nav-sub-in {
+	from { opacity: 0; transform: translateY(-4px); }
+	to   { opacity: 1; transform: none; }
+}
+
+/* 小さいリストの項目：文字を一回り小さく、右へ下げる */
+.tiera-nav__menu .tiera-nav__sub a {
+	padding: 5px 22px 5px 46px;
+	border-bottom: none;
+	color: rgba(59, 42, 26, 0.78) !important;   /* 親の項目より少し薄いこげ茶 */
+	font-size: 16px;
+	line-height: 1.3;
+}
+.tiera-nav__menu .tiera-nav__sub a::before {
+	left: 30px;
+	width: 6px;
+	height: 6px;
+}
+.tiera-nav__menu .tiera-nav__sub a:hover,
+.tiera-nav__menu .tiera-nav__sub a:focus-visible {
+	color: var(--nav-accent) !important;
+	padding-left: 52px;
+}
+.tiera-nav__menu .tiera-nav__sub a[aria-current="page"] { color: var(--nav-ink) !important; }
+
+/* スマホ・タブレット：最初から開いた状態 */
+@media (hover: none), (pointer: coarse) {
+	.tiera-nav__sub { display: block; }
+	.tiera-nav__menu .tiera-nav__group > a { padding-bottom: 4px; }   /* 親の項目のすぐ下に詰めて並べる */
+	.tiera-nav__group:hover .tiera-nav__sub,
+	.tiera-nav__group:focus-within .tiera-nav__sub { animation: none; }
+}
+
+/* スマホ */
+@media (max-width: 900px) {
+	.tiera-nav { --logo-w: 90px; --logo-gap: 14px; --logo-shift-x: 0px; }   /* スマホのロゴの見た目の余白は 14px（上・左とも）。右へのずらしはなし */
+	/* スマホのリスト（2026-11-12）：文字を小さく、行を詰め、右の余白をなくす（幅はいちばん長い項目に合わせる） */
+	.tiera-nav__menu { min-width: 0; width: max-content; }
+	.tiera-nav__menu a {
+		padding-top: 8.5px;    /* 上下の余白 8.5px ずつ（2026-11-13 に 5px から変更） */
+		padding-bottom: 8.5px;
+		font-size: 18px;
+		line-height: 1.2;
+	}
+	/* タップした項目が右にずれてリストの幅が変わらないように、スマホではずらさない（色と点だけ変わる） */
+	.tiera-nav__menu a:hover,
+	.tiera-nav__menu a:focus-visible { padding-left: 26px; }
+	/* 小さいリスト（2026-11-19）：文字 15px */
+	.tiera-nav__menu .tiera-nav__sub a {
+		padding-top: 3px;
+		padding-bottom: 3px;
+		padding-left: 42px;
+		font-size: 15px;
+	}
+	.tiera-nav__menu .tiera-nav__sub a:hover,
+	.tiera-nav__menu .tiera-nav__sub a:focus-visible { padding-left: 42px; }
+	.tiera-nav__menu .tiera-nav__sub a::before { left: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.tiera-nav, .tiera-nav__menu, .tiera-nav__menu a, .tiera-nav__menu a::before, .tiera-nav__btn img { transition: none; animation: none; }
+	.tiera-nav__group .tiera-nav__sub { animation: none !important; }
+}
+
+/* =========================================================
+   Members のログイン画面
+   WordPress 標準のログイン画面（wp-login.php）と同じ見た目にする。ロゴだけ tiera
+   ページの一番外側のグループに、追加CSSクラス「tiera-login」を付けると有効になる
+   （functions.php が body に「tiera-login-page」を付ける）
+   ========================================================= */
+body.tiera-login-page { background: #f0f0f1 !important; }
+body.tiera-login-page .site-body,
+body.tiera-login-page .main-section,
+body.tiera-login-page .entry-body { background: transparent !important; }
+
+.tiera-login {
+	box-sizing: border-box;
+	width: 320px;
+	max-width: calc(100% - 32px);
+	margin: 0 auto !important;
+	padding: 8vh 0 40px !important;
+	color: #3c434a;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	font-size: 14px;
+	line-height: 1.4;
+}
+.tiera-login .wp-block-group,
+.tiera-login .wp-block-group__inner-container { margin: 0 !important; padding: 0 !important; max-width: none !important; }
+/* ロゴ（WordPress のロゴの代わり） */
+.tiera-login::before {
+	content: "";
+	display: block;
+	width: 250px;
+	max-width: 100%;
+	height: 120px;
+	margin: 0 auto 25px;
+	background: url("../../uploads/2026/05/cropped-Photoroom_20250911_234830-e1778992784705.png") center / contain no-repeat;
+}
+/* 見出し（WordPress のログイン画面にはないので消す） */
+.tiera-login h1,
+.tiera-login h2 { display: none !important; }
+
+/* フォームの白い箱 */
+.tiera-login #loginform {
+	max-width: none;
+	margin: 0 0 20px;
+	padding: 26px 24px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+	overflow: hidden;
+}
+.tiera-login #loginform p { margin: 0 0 16px; }
+.tiera-login #loginform label {
+	display: block;
+	margin-bottom: 3px;
+	color: #1d2327;
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 1.5;
+}
+.tiera-login #loginform input[type="text"],
+.tiera-login #loginform input[type="email"],
+.tiera-login #loginform input[type="password"] {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 40px;
+	margin: 0;
+	padding: 0 8px;
+	border: 1px solid #8c8f94;
+	border-radius: 4px;
+	background: #fff;
+	box-shadow: none;
+	color: #2c3338;
+	font-size: 24px;
+	line-height: 1.33;
+}
+.tiera-login #loginform input[type="text"]:focus,
+.tiera-login #loginform input[type="email"]:focus,
+.tiera-login #loginform input[type="password"]:focus {
+	border-color: #2271b1;
+	box-shadow: 0 0 0 1px #2271b1;
+	outline: 2px solid transparent;
+}
+/* ログイン状態を保存する（左）とログインボタン（右） */
+.tiera-login #loginform .login-remember {
+	float: left;
+	margin: 0;
+	line-height: 32px;
+}
+.tiera-login #loginform .login-remember label {
+	display: inline;
+	font-size: 12px;
+	vertical-align: middle;
+}
+.tiera-login #loginform input[type="checkbox"] {
+	width: 16px;
+	height: 16px;
+	margin: -2px 6px 0 0;
+	vertical-align: middle;
+	accent-color: #2271b1;
+}
+.tiera-login #loginform .login-submit {
+	float: right;
+	margin: 0;
+}
+.tiera-login #loginform .login-submit input,
+.tiera-login #loginform input[type="submit"] {
+	display: inline-block;   /* バインダーのボタンの見た目（中央・丸型・最小幅）を打ち消す */
+	min-width: 0;
+	letter-spacing: normal;
+	transition: none;
+	width: auto;
+	min-height: 32px;
+	margin: 0;
+	padding: 0 12px;
+	border: 1px solid #2271b1;
+	border-radius: 3px;
+	background: #2271b1;
+	box-shadow: none;
+	color: #fff;
+	font-size: 13px;
+	line-height: 2.30769231;
+	text-shadow: none;
+	cursor: pointer;
+}
+.tiera-login #loginform .login-submit input:hover,
+.tiera-login #loginform input[type="submit"]:hover { background: #135e96; border-color: #135e96; }
+
+/* ログインに失敗したときのメッセージ（WordPress のエラー表示と同じ見た目） */
+.tiera-login .staff-login-error {
+	max-width: none;
+	margin: 0 0 20px;
+	padding: 12px;
+	border-left: 4px solid #d63638;
+	background: #fff;
+	box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.1);
+	color: #3c434a;
+}
+/* フォーム以外の文章（「準備中」など）は、WordPress のお知らせと同じ見た目 */
+.tiera-login > p,
+.tiera-login > .wp-block-group > p,
+.tiera-login > .wp-block-group > .wp-block-group__inner-container > p,
+.tiera-login > .wp-block-group__inner-container > p {
+	margin: 0 0 20px;
+	padding: 12px;
+	border-left: 4px solid #72aee6;
+	background: #fff;
+	box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.1);
+	word-wrap: break-word;
+}
+.tiera-login a { color: #2271b1; }
+/* エラーは赤い線（上の「お知らせ」の青い線より優先） */
+.tiera-login .staff-login-error,
+.tiera-login p.staff-login-error { border-left-color: #d63638 !important; }
+
+/* ---------------------------------------------------------
+   Members のログイン画面を、バインダーの紙の上に載せるとき（2026-11-11）
+   ページの構成：グループ（binder-desk）＞ グループ（binder-paper）＞ グループ（tiera-login）
+   背景・昼夜の切り替え・紙の位置・文字の色は binder-form.css（Recruit などと同じ）
+   見た目も Recruit・Contact の入力フォームにそろえる（白い箱・青い線・青いボタンは使わない）
+   --------------------------------------------------------- */
+.binder-paper .tiera-login {
+	width: auto;
+	max-width: none;
+	margin: 0 !important;
+	padding: 0 !important;
+	color: var(--ink);
+	font-family: inherit;          /* サイトと同じゴシック */
+	font-size: inherit;
+	line-height: 1.6;
+}
+/* 見出し（H2）：Recruit と同じ大きな表題。見出しがあるときは、上の tiera のロゴは出さない */
+.binder-paper .tiera-login h2 { display: block !important; }
+.binder-paper .tiera-login:has(h2)::before { display: none; }
+/* 見出しがないときのロゴ（紙の幅に合わせて少し小さく） */
+.binder-paper .tiera-login::before {
+	width: 180px;
+	height: 86px;
+	margin: 0.4em auto 1.2em;
+}
+
+/* フォーム：白い箱をやめて、紙に直接書く */
+.binder-paper .tiera-login #loginform {
+	margin: 0 0 1em;
+	padding: 0;
+	background: none;
+	border: none;
+	box-shadow: none;
+	overflow: visible;
+}
+.binder-paper .tiera-login #loginform p { margin: 0 0 1.1em; }
+/* 項目名（Recruit の項目名と同じ） */
+.binder-paper .tiera-login #loginform label {
+	display: block;
+	margin-bottom: 0.2em;
+	color: var(--ink);
+	font-size: 1em;
+	font-weight: 600;
+	line-height: 1.6;
+}
+/* 入力欄（Recruit の入力欄と同じ） */
+.binder-paper .tiera-login #loginform input[type="text"],
+.binder-paper .tiera-login #loginform input[type="email"],
+.binder-paper .tiera-login #loginform input[type="password"] {
+	width: 100%;
+	min-height: 0;
+	margin-top: 0.3em;
+	padding: 0.55em 0.7em;
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	background: var(--field-bg);
+	box-shadow: none;
+	color: var(--ink);
+	font-size: 16px;
+	line-height: 1.5;
+}
+.binder-paper .tiera-login #loginform input[type="text"]:focus,
+.binder-paper .tiera-login #loginform input[type="email"]:focus,
+.binder-paper .tiera-login #loginform input[type="password"]:focus {
+	outline: 2px solid var(--field-focus);
+	outline-offset: 1px;
+	border-color: transparent;
+	box-shadow: none;
+}
+/* ログイン状態を保存する：左右に分けず、縦に並べる */
+.binder-paper .tiera-login #loginform .login-remember,
+.binder-paper .tiera-login #loginform .login-submit { float: none; }
+.binder-paper .tiera-login #loginform .login-remember { margin: 0 0 0.4em; line-height: 1.6; }
+.binder-paper .tiera-login #loginform .login-remember label { display: inline; font-size: 0.95em; font-weight: 400; }
+.binder-paper .tiera-login #loginform input[type="checkbox"] { width: auto; height: auto; margin: 0 0.4em 0 0; accent-color: var(--field-focus); }
+/* ログインボタン（紙の上のボタンと同じ、こげ茶の丸いボタン） */
+.binder-paper .tiera-login #loginform .login-submit { margin: 0; text-align: center; }
+.binder-paper .tiera-login #loginform .login-submit input,
+.binder-paper .tiera-login #loginform input[type="submit"] {
+	display: inline-block;
+	width: auto;
+	min-width: 10em;
+	min-height: 0;
+	margin: 1em auto 0;
+	padding: 0.75em 2em;
+	border: none;
+	border-radius: 999px;
+	background: var(--ink);
+	box-shadow: none;
+	color: #fff;
+	font-size: 15px;
+	line-height: 1.4;
+	letter-spacing: 0.1em;
+	text-shadow: none;
+	cursor: pointer;
+	transition: opacity 0.2s;
+}
+.binder-paper .tiera-login #loginform .login-submit input:hover,
+.binder-paper .tiera-login #loginform input[type="submit"]:hover { background: var(--ink); opacity: 0.85; }
+
+/* フォーム以外の文章（「ログイン済みです。」「準備中」など）：箱や青い線をやめて、紙の文字にする */
+.binder-paper .tiera-login p,
+.binder-paper .tiera-login > p,
+.binder-paper .tiera-login > .wp-block-group > p,
+.binder-paper .tiera-login > .wp-block-group > .wp-block-group__inner-container > p,
+.binder-paper .tiera-login > .wp-block-group__inner-container > p {
+	margin: 0 0 1.1em;
+	padding: 0 !important;
+	border: none !important;
+	background: none !important;
+	box-shadow: none !important;
+	color: var(--ink);
+}
+/* ログイン済みの案内などは、Contents の「準備中」と同じく中央に */
+.binder-paper .tiera-login > p:not(.staff-login-error),
+.binder-paper .tiera-login > .wp-block-group > p:not(.staff-login-error),
+.binder-paper .tiera-login > .wp-block-group > .wp-block-group__inner-container > p:not(.staff-login-error),
+.binder-paper .tiera-login > .wp-block-group__inner-container > p:not(.staff-login-error) { text-align: center; }
+.binder-paper .tiera-login a { color: var(--field-focus); text-decoration: underline; text-underline-offset: 0.2em; }
+.binder-paper .tiera-login a:hover { opacity: 0.8; }
+/* ---- バインダーにスクロールなしで収まるように詰める（2026-11-12） ---- */
+/* 紙の上下の余白を減らす（Members のページだけ）
+   上は Recruit・Contact と同じく、クリップと見出しの間の余白をできるだけなくす。
+   紙の上端のぼかし（続きがあることを示すもの）は見出しが薄くなるので、上だけやめる */
+.binder-paper:has(.tiera-login) {
+	padding-top: 0.15em !important;
+	padding-bottom: 0.8em !important;
+	-webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 22px), transparent 100%);
+	        mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 22px), transparent 100%);
+}
+/* 見出し「Members」：Recruit・Contact の見出しと同じ大きさ（3.0em）・同じ余白（2026-11-13 に 0.35em／0.25em → 0.2em／0.1em） */
+.binder-paper .tiera-login h2 {
+	margin: 0 0 0.2em !important;
+	padding: 0 0 0.1em !important;
+	font-size: min(3em, 13vw) !important;   /* 2026-11-12 に 3.5em から変更 */
+	line-height: 1.05 !important;
+	letter-spacing: 0.04em !important;
+	text-align: center !important;
+}
+/* 見出しの下の空きを Recruit（見出しの下 0.6em）と同じに（2026-11-13） */
+.binder-paper .tiera-login h2 + * { margin-top: 0.6em !important; }
+/* 項目の間・入力欄・ボタンを少し詰める */
+.binder-paper .tiera-login #loginform p { margin: 0 0 0.6em; }
+.binder-paper .tiera-login #loginform label { margin-bottom: 0.1em; line-height: 1.5; }
+.binder-paper .tiera-login #loginform input[type="text"],
+.binder-paper .tiera-login #loginform input[type="email"],
+.binder-paper .tiera-login #loginform input[type="password"] {
+	margin-top: 0.15em;
+	padding: 0.4em 0.7em;
+}
+.binder-paper .tiera-login #loginform .login-remember { margin: 0 0 0.2em; }
+.binder-paper .tiera-login #loginform .login-submit input,
+.binder-paper .tiera-login #loginform input[type="submit"] { margin-top: 0.5em; padding: 0.6em 2em; }
+.binder-paper .tiera-login .staff-login-lost { margin: 0.5em 0 0 !important; }
+.binder-paper .tiera-login .staff-login-intro { margin-bottom: 0.8em !important; }
+/* 画像認証（CloudSecure）：画像と入力欄を横に並べて、高さを抑える */
+.binder-paper .tiera-login #loginform p:has(img) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.3em 0.6em;
+}
+.binder-paper .tiera-login #loginform p:has(img) > label { flex: 0 0 100%; }
+.binder-paper .tiera-login #loginform p:has(img) br { display: none; }
+.binder-paper .tiera-login #loginform p:has(img) img { flex: 0 0 auto; margin: 0; }
+/* 画像認証の画像を大きく（文字を読みやすく）。横幅は紙からはみ出さない（2026-11-12） */
+.binder-paper .tiera-login #loginform img {
+	display: block;
+	width: auto !important;
+	height: 56px !important;          /* 文字の大きさに左右されないよう px で指定 */
+	max-width: 100% !important;
+	max-height: none !important;
+	object-fit: contain;
+}
+.binder-paper .tiera-login #loginform p:has(img) input[type="text"] { flex: 1 1 8em; width: auto; min-width: 0; margin-top: 0; }
+/* 高さの低い画面（ノートパソコン・スマホ）はもう少し詰める */
+@media (max-height: 760px), (max-width: 900px) {
+	.binder-paper .tiera-login #loginform p { margin-bottom: 0.4em; }
+	.binder-paper .tiera-login #loginform img { height: 44px !important; }
+	.binder-paper .tiera-login .staff-login-lost { margin-top: 0.3em !important; }
+	.binder-paper:has(.tiera-login) { padding-bottom: 0.5em !important; }
+	.binder-paper .tiera-login #loginform input[type="text"],
+	.binder-paper .tiera-login #loginform input[type="email"],
+	.binder-paper .tiera-login #loginform input[type="password"] { padding: 0.32em 0.6em; }
+	.binder-paper .tiera-login #loginform .login-submit input,
+	.binder-paper .tiera-login #loginform input[type="submit"] { margin-top: 0.3em; padding: 0.5em 2em; }
+}
+/* スマホは紙が小さいので、画像認証の画像をもう少し控えめに */
+@media (max-width: 600px) {
+	.binder-paper .tiera-login #loginform img { height: 36px !important; }
+}
+
+/* ログインに失敗したとき：Recruit のエラー表示と同じ赤い文字 */
+.binder-paper .tiera-login .staff-login-error,
+.binder-paper .tiera-login p.staff-login-error {
+	margin: 0 0 1em !important;
+	padding: 0 !important;
+	border: none !important;
+	background: none !important;
+	box-shadow: none !important;
+	color: #b3261e !important;
+	font-size: 0.9em;
+	font-weight: 600;
+}
+
+/* =========================================================
+   スマホ表示の左上の「三本線」メニュー（Lightning のモバイルメニュー）を消す
+   全てのページに左上のロゴメニューがあるため、こちらは使わない
+   ========================================================= */
+.vk-mobile-nav-menu-btn,
+#vk-mobile-nav,
+.vk-mobile-nav { display: none !important; }
